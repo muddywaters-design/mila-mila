@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מילה־מילה — מסך הבית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFDF8; --ink:#2A2C3E; --ink-soft:#9A9CB0;
+    --spot:#FFD45C; --spot-deep:#F0B429;
+    --play:#FF6B6B; --play-deep:#E04F4F; --teal:#2EC4B6; --teal-deep:#23978C;
+    --lav:#A78BFA; --card:#FFFFFF; --line:#EFE7D8; --shadow:0 10px 30px rgba(42,44,62,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Heebo',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #FFF1D6 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #E6F8F5 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:18px 16px 40px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:560px;}
+  header{text-align:center;margin:4px 0 16px;}
+  .logo{font-family:'Rubik';font-weight:900;font-size:26px;letter-spacing:-.5px;color:var(--ink);display:inline-flex;align-items:center;gap:9px;}
+  .logo .dot{width:12px;height:12px;border-radius:50%;background:var(--spot);box-shadow:0 0 0 5px rgba(255,212,92,.25);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px 18px;margin-bottom:16px;}
+  .section-title{font-family:'Rubik';font-weight:700;font-size:15px;color:var(--ink-soft);margin:0 0 12px;}
+
+  /* welcome */
+  .welcome{display:flex;align-items:center;gap:16px;}
+  .avatar{width:72px;height:72px;border-radius:50%;background:#FFF3D6;display:flex;align-items:center;justify-content:center;font-size:42px;cursor:pointer;border:3px solid #FCE6A8;flex:none;}
+  .welcome .who{flex:1;}
+  .hi{font-family:'Rubik';font-weight:900;font-size:22px;margin-bottom:6px;}
+  .name-in{width:100%;font-family:'Heebo';font-size:16px;font-weight:500;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#FAF6EE;color:var(--ink);outline:none;}
+  .name-in:focus{border-color:var(--teal);background:#fff;}
+  .picker{display:none;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+  .picker.open{display:flex;}
+  .picker button{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:30px;cursor:pointer;transition:transform .1s,border-color .1s;}
+  .picker button:active{transform:scale(.92);}
+  .picker button.on{border-color:var(--teal);background:#EAF8F6;}
+
+  /* level */
+  .levels{display:flex;gap:10px;}
+  .level{flex:1;border:2px solid var(--line);background:#FAF6EE;border-radius:18px;padding:14px 8px;cursor:pointer;text-align:center;transition:border-color .12s,background .12s,transform .08s;}
+  .level:active{transform:scale(.98);}
+  .level .big{font-family:'Rubik';font-weight:900;font-size:20px;color:var(--ink);}
+  .level .sub{font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.35;}
+  .level.on{border-color:var(--teal);background:#EAF8F6;}
+  .level.on .big{color:var(--teal-deep);}
+
+  /* ticker */
+  .ticker-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .ticker-head h3{font-family:'Rubik';font-weight:900;font-size:17px;margin:0;}
+  .reset{margin-inline-start:auto;border:none;background:#F3EFE6;color:var(--ink-soft);font-family:'Rubik';font-weight:700;font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer;}
+  .ticker{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+  .ticker::-webkit-scrollbar{height:0;}
+  .tcard{flex:0 0 auto;width:170px;scroll-snap-align:start;background:linear-gradient(180deg,#FFF9EC,#FFF3D6);border:1px solid #F4E3B4;border-radius:18px;padding:14px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;}
+  .tcard .ic{font-size:26px;}
+  .tcard .k{font-family:'Rubik';font-weight:700;font-size:16px;color:var(--ink);}
+  .tcard .v{font-size:13px;color:var(--ink-soft);}
+  .tcard .go{margin-top:6px;align-self:flex-start;background:var(--play);color:#fff;font-family:'Rubik';font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;}
+  .ticker.empty .tcard{background:#F4FBFA;border-color:#CBEDE8;}
+
+  /* activities */
+  .acts{display:grid;grid-template-columns:1fr;gap:12px;}
+  .act{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(42,44,62,.05);transition:transform .08s;}
+  .act:active{transform:scale(.99);}
+  .act .emoji{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;}
+  .act.read .emoji{background:#EAF8F6;} .act.spell .emoji{background:#FFF3D6;} .act.comp .emoji{background:#F1ECFF;}
+  .act .t{font-family:'Rubik';font-weight:700;font-size:18px;}
+  .act .d{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .act .arrow{margin-inline-start:auto;color:var(--ink-soft);font-size:22px;}
+
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header><div class="logo"><span class="dot"></span>מילה־מילה</div></header>
+
+  <!-- Welcome -->
+  <section class="card">
+    <div class="welcome">
+      <div class="avatar" id="avatar">🦊</div>
+      <div class="who">
+        <div class="hi" id="hi">שלום! 👋</div>
+        <input class="name-in" id="name" placeholder="כתבו את השם שלכם" maxlength="16">
+      </div>
+    </div>
+    <div class="picker" id="picker"></div>
+  </section>
+
+  <!-- Level -->
+  <section class="card">
+    <h2 class="section-title">בחרו רמה</h2>
+    <div class="levels" id="levels">
+      <div class="level" data-level="gan"><div class="big">גן</div><div class="sub">ניקוד מלא,<br>מילים פשוטות</div></div>
+      <div class="level" data-level="low"><div class="big">א׳–ג׳</div><div class="sub">ניקוד מלא/חלקי,<br>קריאה וכתיב</div></div>
+      <div class="level" data-level="high"><div class="big">ד׳–ו׳</div><div class="sub">מעט ניקוד,<br>הקלדה והסקה</div></div>
+    </div>
+  </section>
+
+  <!-- Reinforcement ticker -->
+  <section class="card">
+    <div class="ticker-head"><h3>החיזוק האישי שלך</h3><span>🎯</span><button class="reset" id="reset">אפס</button></div>
+    <div class="ticker" id="ticker"></div>
+  </section>
+
+  <!-- Activities -->
+  <section class="card">
+    <h2 class="section-title">פעילויות</h2>
+    <div class="acts">
+      <a class="act read" id="a-read" href="reading.html">
+        <span class="emoji">📖</span>
+        <span><span class="t">קריאה</span><span class="d">קריאה עם הקראה והדגשת מילים</span></span>
+        <span class="arrow">‹</span>
+      </a>
+      <a class="act spell" id="a-spell" href="spelling.html">
+        <span class="emoji">✏️</span>
+        <span><span class="t">כתיב</span><span class="d">השלמת אותיות והקלדת מילים</span></span>
+        <span class="arrow">‹</span>
+      </a>
+      <a class="act comp" id="a-comp" href="comprehension.html">
+        <span class="emoji">💭</span>
+        <span><span class="t">הבנת הנקרא</span><span class="d">שאלות על הסיפור</span></span>
+        <span class="arrow">‹</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // safe localStorage (works on GitHub Pages; degrades gracefully elsewhere)
+  const store = {
+    get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+    json(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+  };
+
+  const AVATARS = ["🦊","🐯","🐼","🦁","🐸","🐵","🐶","🦄"];
+
+  // ===== Name + avatar =====
+  const nameIn = document.getElementById("name");
+  const hi = document.getElementById("hi");
+  const avatarEl = document.getElementById("avatar");
+  const picker = document.getElementById("picker");
+
+  let name = store.get("mw_name","");
+  let avatar = store.get("mw_avatar","🦊");
+  nameIn.value = name; avatarEl.textContent = avatar;
+  function greet(){ hi.textContent = name ? ("שלום, " + name + "! 👋") : "שלום! 👋"; }
+  greet();
+
+  nameIn.addEventListener("input", ()=>{ name = nameIn.value.trim(); store.set("mw_name",name); greet(); });
+
+  AVATARS.forEach(a=>{
+    const b = document.createElement("button");
+    b.textContent = a; if (a===avatar) b.classList.add("on");
+    b.addEventListener("click", ()=>{
+      avatar = a; avatarEl.textContent = a; store.set("mw_avatar",a);
+      picker.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); picker.classList.remove("open");
+    });
+    picker.appendChild(b);
+  });
+  avatarEl.addEventListener("click", ()=>picker.classList.toggle("open"));
+
+  // ===== Level =====
+  let level = store.get("mw_level","low");
+  const levelsEl = document.getElementById("levels");
+  function paintLevel(){ levelsEl.querySelectorAll(".level").forEach(el=>el.classList.toggle("on", el.dataset.level===level)); }
+  paintLevel();
+  levelsEl.addEventListener("click", e=>{
+    const el = e.target.closest(".level"); if(!el) return;
+    level = el.dataset.level; store.set("mw_level",level); paintLevel(); updateLinks();
+  });
+
+  // pass the chosen level to the modules via the URL (they can read it later)
+  function updateLinks(){
+    [["a-read","reading.html"],["a-spell","spelling.html"],["a-comp","comprehension.html"]]
+      .forEach(([id,file])=>{ document.getElementById(id).href = file + "?level=" + level; });
+  }
+  updateLinks();
+
+  // ===== Reinforcement ticker =====
+  // Reads weaknesses the modules save (same-origin localStorage). Falls back to friendly samples.
+  const ROUTE = {
+    "כ/ק":{m:"spelling",i:"✏️"}, "ת/ט":{m:"spelling",i:"✏️"}, "ס/שׂ":{m:"spelling",i:"✏️"},
+    "גרוניות (א/ע/ה)":{m:"spelling",i:"✏️"}, "אותיות נחות (אהו\"י)":{m:"spelling",i:"✏️"},
+    "מפורש":{m:"comprehension",i:"💭",label:"הבנה מפורשת"}, "הסקה":{m:"comprehension",i:"💭",label:"הבנת הנסתר"},
+    "מהירות קריאה":{m:"reading",i:"📖"}
+  };
+  const FILE = { spelling:"spelling.html", comprehension:"comprehension.html", reading:"reading.html" };
+
+  function buildTicker(){
+    const t = document.getElementById("ticker");
+    t.classList.remove("empty");
+    const weak = store.json("mw_weak", null);   // { "כ/ק": 3, "הסקה": 2, ... }
+    let items = [];
+
+    if (weak && Object.keys(weak).length){
+      items = Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>{
+        const r = ROUTE[k] || {m:"spelling",i:"✏️"};
+        return { k:(r.label||k), v:v+" טעויות אחרונות", file:FILE[r.m], icon:r.i };
+      });
+    }
+    if (!items.length){
+      t.classList.add("empty");
+      items = [
+        { k:"בלבול כ׳ / ק׳", v:"תרגול כתיב", file:FILE.spelling, icon:"✏️" },
+        { k:"הבנת הנסתר",    v:"שאלות הסקה",  file:FILE.comprehension, icon:"💭" },
+        { k:"מהירות קריאה",  v:"תרגול קריאה", file:FILE.reading, icon:"📖" }
+      ];
+    }
+    t.innerHTML = items.map(it=>`
+      <a class="tcard" href="${it.file}?level=${level}">
+        <span class="ic">${it.icon}</span>
+        <span class="k">${it.k}</span>
+        <span class="v">${it.v}</span>
+        <span class="go">תרגול ›</span>
+      </a>`).join("");
+  }
+  buildTicker();
+
+  document.getElementById("reset").addEventListener("click", ()=>{
+    try{ localStorage.removeItem("mw_weak"); }catch(e){}
+    buildTicker();
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מילה־מילה — תרגול קריאה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFDF8; --ink:#2A2C3E; --ink-soft:#9A9CB0;
+    --spot:#FFD45C; --spot-deep:#F0B429;
+    --play:#FF6B6B; --play-deep:#E04F4F; --teal:#2EC4B6;
+    --card:#FFFFFF; --line:#EFE7D8; --shadow:0 10px 30px rgba(42,44,62,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Heebo',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #FFF1D6 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #E6F8F5 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:18px 16px 40px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:640px;}
+  header{text-align:center;margin:6px 0 18px;}
+  .logo{font-family:'Rubik',sans-serif;font-weight:900;font-size:30px;letter-spacing:-.5px;color:var(--ink);display:inline-flex;align-items:center;gap:10px;}
+  .logo .dot{width:14px;height:14px;border-radius:50%;background:var(--spot);box-shadow:0 0 0 5px rgba(255,212,92,.25);}
+  .tag{margin-top:4px;color:var(--ink-soft);font-size:15px;font-weight:500;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px 22px 28px;margin-bottom:18px;}
+  .story-title{font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;color:var(--teal);margin:0 0 14px;}
+  #text{font-size:30px;line-height:2.25;font-weight:500;text-align:right;}
+  .word{display:inline-block;padding:2px 8px;margin:0 -2px;border-radius:14px;background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .15s ease;}
+  .word.read{color:#C2BBA8;}
+  .word.current{background:var(--spot);color:var(--ink);transform:translateY(-2px) scale(1.05);box-shadow:0 6px 0 var(--spot-deep);}
+  .word:active{background:#FFF0C2;}
+  .controls{display:flex;flex-direction:column;gap:16px;align-items:center;}
+  .play{border:none;cursor:pointer;width:84px;height:84px;border-radius:50%;background:var(--play);color:#fff;box-shadow:0 8px 0 var(--play-deep),0 14px 24px rgba(224,79,79,.28);display:flex;align-items:center;justify-content:center;transition:transform .12s ease,box-shadow .12s ease;}
+  .play:active{transform:translateY(5px);box-shadow:0 3px 0 var(--play-deep),0 6px 12px rgba(224,79,79,.28);}
+  .play svg{width:38px;height:38px;display:block;}
+  .play .ic-stop{display:none;}
+  .play.playing .ic-play{display:none;}
+  .play.playing .ic-stop{display:block;}
+  .row-label{font-family:'Rubik',sans-serif;font-weight:500;font-size:14px;color:var(--ink-soft);margin-bottom:8px;text-align:center;}
+  .seg{display:inline-flex;background:#F3EFE6;border-radius:999px;padding:5px;gap:4px;}
+  .seg button{border:none;background:transparent;cursor:pointer;font-family:'Rubik',sans-serif;font-weight:700;font-size:15px;color:var(--ink);padding:10px 18px;border-radius:999px;min-width:64px;transition:background-color .15s ease,color .15s ease;}
+  .seg button.on{background:#fff;color:var(--teal);box-shadow:0 2px 6px rgba(42,44,62,.10);}
+  .seg.speed button.on{color:var(--play-deep);}
+  .seg.read button.on{color:var(--spot-deep);}
+  .group{display:flex;flex-direction:column;align-items:center;}
+  .two{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;}
+  /* sync tuner (prototype calibration) */
+  .tune{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:2px;background:#F8F4EC;border:1px solid var(--line);border-radius:18px;padding:12px 16px;}
+  .tune .bar{display:flex;align-items:center;gap:12px;}
+  .tune .ends{font-size:13px;color:var(--ink-soft);font-weight:500;}
+  .tune input[type=range]{width:190px;direction:ltr;accent-color:var(--teal);height:26px;}
+  .tune .val{font-family:'Rubik',sans-serif;font-weight:700;color:var(--teal);min-width:52px;text-align:center;font-size:15px;}
+  .status{margin-top:14px;text-align:center;font-size:13px;color:var(--ink-soft);min-height:18px;}
+  .hint{margin-top:24px;text-align:center;color:var(--ink-soft);font-size:14px;line-height:1.7;}
+  .hint b{color:var(--ink);}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;}
+  @media (prefers-reduced-motion:reduce){.word,.play{transition:none;}.word.current{transform:none;}}
+  @media (max-width:380px){#text{font-size:26px;}.logo{font-size:26px;}.tune input[type=range]{width:150px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="dot"></span>מילה־מילה</div>
+    <div class="tag">קוראים יחד, מילה אחרי מילה</div>
+  </header>
+
+  <section class="card">
+    <h2 class="story-title">טיול בגן</h2>
+    <div id="text" aria-live="off"></div>
+  </section>
+
+  <div class="controls">
+
+    <button id="play" class="play" aria-label="הקראה">
+      <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="ic-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+
+    <div class="two">
+      <div class="group">
+        <div class="row-label">ניקוד בטקסט</div>
+        <div class="seg" id="niqqud">
+          <button data-level="full" class="on">מלא</button>
+          <button data-level="partial">חלקי</button>
+          <button data-level="none">בלי</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="row-label">מהירות הקול</div>
+        <div class="seg speed" id="speed">
+          <button data-rate="0.7">איטי</button>
+          <button data-rate="0.9" class="on">רגיל</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="row-label">הקראה</div>
+      <div class="seg read" id="readmode">
+        <button data-niqqud="1" class="on">עם ניקוד</button>
+        <button data-niqqud="0">בלי ניקוד</button>
+      </div>
+    </div>
+
+    <div class="tune">
+      <div class="row-label" style="margin:0 0 2px;">סנכרון הסימון</div>
+      <div class="bar">
+        <span class="ends">איטי</span>
+        <input id="sync" type="range" min="50" max="260" value="84" aria-label="מהירות הסימון">
+        <span class="ends">מהיר</span>
+        <span class="val" id="syncval">84%</span>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <p class="hint">
+    לחיצה על <b>הכפתור</b> מקריאה את כל הסיפור ומדגישה כל מילה.<br>
+    גרור את <b>סנכרון הסימון</b> תוך כדי הקראה עד שההדגשה תתאים לקול.
+  </p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== Content (fully vocalized, grade ~2-3) =====
+  const FULL_TEXT =
+    "הַיֶּלֶד הַקָּטָן יָצָא לְטַיֵּל בַּגַּן. הוּא רָאָה צִפּוֹר יְפָה עַל הָעֵץ. " +
+    "הַצִּפּוֹר שָׁרָה שִׁיר נָעִים. הַיֶּלֶד חִיֵּךְ וְהִמְשִׁיךְ לָלֶכֶת.";
+
+  // ===== Niqqud handling =====
+  const stripAll    = s => s.replace(/[\u0591-\u05C7]/g, "");
+  const stripVowels = s => s.replace(/[\u05B0-\u05BB\u05C7]/g, "");
+  const forLevel = (s, lvl) => lvl === "none" ? stripAll(s)
+                            : lvl === "partial" ? stripVowels(s) : s;
+
+  const tokens = FULL_TEXT.split(/\s+/);
+
+  // ===== State =====
+  let level = "full";
+  let readWithNiqqud = true;
+  let curRanges = [];
+
+  // ===== DOM =====
+  const textEl   = document.getElementById("text");
+  const playBtn  = document.getElementById("play");
+  const statusEl = document.getElementById("status");
+  const slider   = document.getElementById("sync");
+  const syncVal  = document.getElementById("syncval");
+
+  function render(){
+    textEl.innerHTML = "";
+    tokens.forEach((tok, i) => {
+      const span = document.createElement("span");
+      span.className = "word"; span.dataset.i = i;
+      span.textContent = forLevel(tok, level);
+      span.addEventListener("click", () => speakWord(i));
+      textEl.appendChild(span);
+      textEl.appendChild(document.createTextNode(" "));
+    });
+  }
+  const wordSpans = () => textEl.querySelectorAll(".word");
+  function setCurrent(idx){
+    wordSpans().forEach((s,k)=>{ s.classList.toggle("current",k===idx); s.classList.toggle("read", idx>=0 && k<idx); });
+  }
+  function clearMarks(){ wordSpans().forEach(s=>s.classList.remove("current","read")); }
+
+  // ===== Voice =====
+  let voice = null;
+  function pickVoice(){
+    const v = speechSynthesis.getVoices();
+    voice = v.find(x=>/^he/i.test(x.lang)) || v.find(x=>/hebrew|עברית/i.test(x.name)) || null;
+    statusEl.textContent = voice ? ("קול עברי: " + voice.name)
+      : "לא נמצא קול עברי במכשיר — אפשר להוסיף קול עברי בהגדרות המכשיר.";
+  }
+  pickVoice();
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = pickVoice;
+
+  // ===== Calibration =====
+  const highlightSpeed = () => parseInt(slider.value, 10) / 100;   // higher = faster highlight
+  syncVal.textContent = slider.value + "%";
+  slider.addEventListener("input", () => { syncVal.textContent = slider.value + "%"; });
+
+  // ===== Read aloud with highlight =====
+  let playing = false, boundaryFired = false, fallbackTimers = [];
+  const rate = () => parseFloat(document.querySelector("#speed button.on").dataset.rate);
+  const cancelFallback = () => { fallbackTimers.forEach(clearTimeout); fallbackTimers = []; };
+
+  function spokenWords(){ return readWithNiqqud ? tokens.slice() : tokens.map(stripAll); }
+  function buildRanges(words){
+    const r = []; let off = 0;
+    words.forEach(w => { r.push([off, off + w.length]); off += w.length + 1; });
+    return r;
+  }
+  function wordAt(charIndex){
+    for (let i = 0; i < curRanges.length; i++){ if (charIndex < curRanges[i][1]) return i; }
+    return curRanges.length - 1;
+  }
+
+  // Estimated per-word duration; recomputed live so the sync slider works mid-read.
+  function wordDur(tok){
+    const len = stripAll(tok).length;
+    let d = 120 + len * 55;
+    if (/[.!?]$/.test(tok))      d += 220;   // sentence pause
+    else if (/[,;:]$/.test(tok)) d += 120;   // clause pause
+    return d / (rate() * highlightSpeed());
+  }
+  function startFallback(){
+    cancelFallback();
+    let i = 0;
+    const step = () => {
+      if (!playing || i >= tokens.length) return;
+      setCurrent(i);
+      const dur = wordDur(tokens[i]);
+      i++;
+      fallbackTimers.push(setTimeout(step, dur));
+    };
+    step();
+  }
+
+  function stop(){
+    playing = false; boundaryFired = false; cancelFallback();
+    speechSynthesis.cancel(); clearMarks(); playBtn.classList.remove("playing");
+  }
+
+  function readAll(){
+    speechSynthesis.cancel();
+    playing = true; boundaryFired = false; playBtn.classList.add("playing");
+
+    const words = spokenWords();
+    curRanges = buildRanges(words);
+
+    const u = new SpeechSynthesisUtterance(words.join(" "));
+    u.lang = "he-IL"; u.rate = rate(); if (voice) u.voice = voice;
+
+    // If the device emits real word boundaries, use them; otherwise estimate (with live tuning).
+    u.onstart    = () => { setTimeout(() => { if (playing && !boundaryFired) startFallback(); }, 150); };
+    u.onboundary = (e) => { if (typeof e.charIndex !== "number") return; boundaryFired = true; cancelFallback(); setCurrent(wordAt(e.charIndex)); };
+    u.onend      = () => { if (playing) stop(); };
+    u.onerror    = () => { stop(); statusEl.textContent = "ההקראה לא זמינה במכשיר הזה."; };
+
+    speechSynthesis.speak(u);
+  }
+
+  function speakWord(i){
+    stop();
+    const w = readWithNiqqud ? tokens[i] : stripAll(tokens[i]);
+    const u = new SpeechSynthesisUtterance(w);
+    u.lang = "he-IL"; u.rate = Math.max(0.6, rate() - 0.1); if (voice) u.voice = voice;
+    setCurrent(i); u.onend = () => clearMarks();
+    speechSynthesis.speak(u);
+  }
+
+  // ===== Wiring =====
+  playBtn.addEventListener("click", () => { playing ? stop() : readAll(); });
+
+  document.getElementById("niqqud").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#niqqud button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); level = b.dataset.level;
+    const was = playing; stop(); render(); if (was) readAll();
+  });
+
+  document.getElementById("speed").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#speed button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    const was = playing; stop(); if (was) readAll();
+  });
+
+  document.getElementById("readmode").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#readmode button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); readWithNiqqud = b.dataset.niqqud === "1";
+    const was = playing; stop(); if (was) readAll();
+  });
+
+  window.addEventListener("beforeunload", () => speechSynthesis.cancel());
+  render();
+})();
+</script>
+</body>
+</html>

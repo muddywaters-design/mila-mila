@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מילה־מילה — הבנת הנקרא</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFDF8; --ink:#2A2C3E; --ink-soft:#9A9CB0;
+    --spot:#FFD45C; --spot-deep:#F0B429;
+    --play:#FF6B6B; --play-deep:#E04F4F; --teal:#2EC4B6; --teal-deep:#23978C;
+    --good:#3CB371; --good-bg:#EAF7EF; --bad:#E8607A; --bad-bg:#FCEDF0;
+    --card:#FFFFFF; --line:#EFE7D8; --shadow:0 10px 30px rgba(42,44,62,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Heebo',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #FFF1D6 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #E6F8F5 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:18px 16px 40px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:560px;}
+  header{text-align:center;margin:6px 0 16px;}
+  .logo{font-family:'Rubik',sans-serif;font-weight:900;font-size:28px;letter-spacing:-.5px;color:var(--ink);display:inline-flex;align-items:center;gap:10px;}
+  .logo .dot{width:13px;height:13px;border-radius:50%;background:var(--spot);box-shadow:0 0 0 5px rgba(255,212,92,.25);}
+  .tag{margin-top:4px;color:var(--ink-soft);font-size:15px;font-weight:500;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:22px 20px;margin-bottom:16px;}
+  .story-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .story-head h2{font-family:'Rubik';font-weight:700;font-size:17px;color:var(--teal-deep);margin:0;}
+  .speak{border:none;cursor:pointer;width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--teal-deep);transition:transform .1s,box-shadow .1s;flex:none;}
+  .speak:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-deep);}
+  .speak svg{width:24px;height:24px;}
+  #story{font-size:23px;line-height:2.1;font-weight:500;text-align:right;}
+  #story .word{display:inline-block;padding:1px 6px;margin:0 -2px;border-radius:12px;transition:background-color .15s,color .15s,transform .15s;cursor:default;}
+  #story .word.current{background:var(--spot);color:var(--ink);transform:translateY(-1px) scale(1.04);box-shadow:0 4px 0 var(--spot-deep);}
+  #story .word.read{color:#C2BBA8;}
+
+  .qbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .qnum{font-family:'Rubik';font-weight:700;font-size:14px;color:var(--ink-soft);}
+  .qtype{font-family:'Rubik';font-weight:700;font-size:12px;padding:5px 12px;border-radius:999px;background:#EAF8F6;color:var(--teal-deep);}
+  .qtype.infer{background:#FFF3D6;color:var(--spot-deep);}
+  .question{font-size:21px;font-weight:700;line-height:1.6;margin-bottom:16px;}
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{width:100%;text-align:right;font-family:'Heebo';font-size:19px;font-weight:500;color:var(--ink);background:#FAF6EE;border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:background-color .12s,border-color .12s,transform .08s;}
+  .opt:active{transform:scale(.99);}
+  .opt.correct{background:var(--good-bg);border-color:var(--good);color:#1f7a4d;font-weight:700;}
+  .opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:#b03a55;font-weight:700;}
+  .opt:disabled{cursor:default;opacity:.85;}
+
+  .why{margin-top:16px;background:#F8F4EC;border-radius:14px;padding:12px 14px;font-size:15px;color:var(--ink);line-height:1.6;display:none;}
+  .why.show{display:block;}
+  .why b{color:var(--teal-deep);}
+  .next-wrap{display:flex;justify-content:center;margin-top:18px;}
+  .btn{border:none;cursor:pointer;font-family:'Rubik';font-weight:700;font-size:17px;padding:13px 30px;border-radius:16px;transition:transform .1s,box-shadow .1s;}
+  .btn.primary{background:var(--play);color:#fff;box-shadow:0 6px 0 var(--play-deep);}
+  .btn.primary:active{transform:translateY(3px);box-shadow:0 3px 0 var(--play-deep);}
+  .btn.ghost{background:#F3EFE6;color:var(--ink);}
+  .hidden{display:none;}
+
+  .reinforce{background:linear-gradient(180deg,#FFF9EC,#FFF3D6);border:1px solid #F4E3B4;border-radius:22px;padding:20px;}
+  .reinforce h3{font-family:'Rubik';font-weight:900;font-size:18px;margin:0 0 4px;}
+  .reinforce p{margin:0 0 14px;color:var(--ink-soft);font-size:14px;}
+  .scoreline{font-family:'Rubik';font-weight:700;font-size:20px;color:var(--teal-deep);margin-bottom:12px;}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;}
+  .chip{background:#fff;border:1px solid #F0DFB0;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:130px;}
+  .chip .k{font-family:'Rubik';font-weight:700;color:var(--spot-deep);font-size:15px;}
+  .chip .v{font-size:13px;color:var(--ink-soft);}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="dot"></span>מילה־מילה</div>
+    <div class="tag">הבנת הנקרא</div>
+  </header>
+
+  <section class="card">
+    <div class="story-head">
+      <h2>טיול בגן</h2>
+      <button class="speak" id="speak" aria-label="הקראת הסיפור">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>
+      </button>
+    </div>
+    <div id="story"></div>
+  </section>
+
+  <section class="card" id="qcard">
+    <div class="qbar">
+      <span class="qnum" id="qnum"></span>
+      <span class="qtype" id="qtype"></span>
+    </div>
+    <div class="question" id="question"></div>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why"></div>
+    <div class="next-wrap"><button class="btn primary hidden" id="next">הבא</button></div>
+  </section>
+
+  <section class="card reinforce hidden" id="reinforce">
+    <h3>סיכום 🎯</h3>
+    <div class="scoreline" id="scoreline"></div>
+    <p>על סמך התשובות, כדאי לחזק:</p>
+    <div class="chips" id="chips"></div>
+    <div class="next-wrap" style="margin-top:16px;">
+      <button class="btn ghost" id="again">שוב</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const STORY =
+    "הַיֶּלֶד הַקָּטָן יָצָא לְטַיֵּל בַּגַּן. הוּא רָאָה צִפּוֹר יְפָה עַל הָעֵץ. " +
+    "הַצִּפּוֹר שָׁרָה שִׁיר נָעִים. הַיֶּלֶד חִיֵּךְ וְהִמְשִׁיךְ לָלֶכֶת.";
+
+  // type: "מפורש" (literal) or "הסקה" (inferential)
+  const QUESTIONS = [
+    { q:"לְאָן יָצָא הַיֶּלֶד?", options:["לַגַּן","לַיָּם","לַבַּיִת"], correct:0,
+      type:"מפורש", why:"כָּתוּב בַּסִּיפּוּר: יָצָא לְטַיֵּל בַּגַּן." },
+    { q:"מָה רָאָה הַיֶּלֶד עַל הָעֵץ?", options:["חָתוּל","צִפּוֹר","פֶּרַח"], correct:1,
+      type:"מפורש", why:"הוּא רָאָה צִפּוֹר יְפָה עַל הָעֵץ." },
+    { q:"מָה עָשְׂתָה הַצִּפּוֹר?", options:["שָׁרָה שִׁיר","עָפָה הַרְחֵק","יָשְׁנָה"], correct:0,
+      type:"מפורש", why:"הַצִּפּוֹר שָׁרָה שִׁיר נָעִים." },
+    { q:"אֵיךְ כְּנִרְאֶה הִרְגִּישׁ הַיֶּלֶד?", options:["עָצוּב","כּוֹעֵס","שָׂמֵחַ"], correct:2,
+      type:"הסקה", why:"הַיֶּלֶד חִיֵּךְ — וְזֶה סִימָן שֶׁהָיָה שָׂמֵחַ. (לֹא כָּתוּב יָשִׁיר!)" },
+    { q:"לָמָּה הַיֶּלֶד חִיֵּךְ?", options:["כִּי הַשִּׁיר הָיָה נָעִים","כִּי יָרַד גֶּשֶׁם","כִּי הָיָה רָעֵב"], correct:0,
+      type:"הסקה", why:"הַצִּפּוֹר שָׁרָה שִׁיר נָעִים, וְלָכֵן הַיֶּלֶד חִיֵּךְ." }
+  ];
+
+  let pos = 0, ok = 0;
+  const weak = {};
+  function persistWeak(cluster, delta){
+    try{
+      const w = JSON.parse(localStorage.getItem("mw_weak") || "{}");
+      w[cluster] = Math.max(0, (w[cluster]||0) + delta);
+      if (w[cluster] === 0) delete w[cluster];
+      localStorage.setItem("mw_weak", JSON.stringify(w));
+    }catch(e){}
+  }
+
+  const storyEl = document.getElementById("story");
+  const qcard   = document.getElementById("qcard");
+  const reinforce = document.getElementById("reinforce");
+
+  // ===== Render story as words (for highlight) =====
+  const stripAll = s => s.replace(/[\u0591-\u05C7]/g, "");
+  const tokens = STORY.split(/\s+/);
+  (function renderStory(){
+    storyEl.innerHTML = "";
+    tokens.forEach(tok=>{
+      const sp = document.createElement("span");
+      sp.className = "word"; sp.textContent = tok;
+      storyEl.appendChild(sp); storyEl.appendChild(document.createTextNode(" "));
+    });
+  })();
+  const wordSpans = () => storyEl.querySelectorAll(".word");
+  function setCurrent(idx){ wordSpans().forEach((s,k)=>{ s.classList.toggle("current",k===idx); s.classList.toggle("read", idx>=0 && k<idx); }); }
+  function clearMarks(){ wordSpans().forEach(s=>s.classList.remove("current","read")); }
+
+  // ===== Voice + read-with-highlight (sync calibrated to 84%) =====
+  let voice = null;
+  function pickVoice(){
+    const v = speechSynthesis.getVoices();
+    voice = v.find(x=>/^he/i.test(x.lang)) || v.find(x=>/hebrew|עברית/i.test(x.name)) || null;
+  }
+  pickVoice();
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = pickVoice;
+
+  const HL_SPEED = 0.84;
+  let reading = false, boundaryFired = false, timers = [];
+  const cancelTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  let ranges = [];
+  function buildRanges(words){ const r=[]; let o=0; words.forEach(w=>{ r.push([o,o+w.length]); o+=w.length+1; }); return r; }
+  function wordAt(ci){ for(let i=0;i<ranges.length;i++){ if(ci<ranges[i][1]) return i; } return ranges.length-1; }
+  function wordDur(tok){ let d = 120 + stripAll(tok).length*55; if(/[.!?]$/.test(tok)) d+=220; else if(/[,;:]$/.test(tok)) d+=120; return d/(0.9*HL_SPEED); }
+  function startEstimate(){ cancelTimers(); let i=0; const step=()=>{ if(!reading||i>=tokens.length) return; setCurrent(i); const d=wordDur(tokens[i]); i++; timers.push(setTimeout(step,d)); }; step(); }
+
+  function readStory(){
+    speechSynthesis.cancel(); reading=true; boundaryFired=false;
+    ranges = buildRanges(tokens);
+    const u = new SpeechSynthesisUtterance(tokens.join(" "));
+    u.lang="he-IL"; u.rate=0.9; if(voice) u.voice=voice;
+    u.onstart = ()=>{ setTimeout(()=>{ if(reading&&!boundaryFired) startEstimate(); },150); };
+    u.onboundary = (e)=>{ if(typeof e.charIndex!=="number") return; boundaryFired=true; cancelTimers(); setCurrent(wordAt(e.charIndex)); };
+    u.onend = ()=>{ reading=false; cancelTimers(); clearMarks(); };
+    u.onerror = ()=>{ reading=false; cancelTimers(); clearMarks(); };
+    speechSynthesis.speak(u);
+  }
+  document.getElementById("speak").addEventListener("click", readStory);
+
+  // ===== Quiz =====
+  function render(){
+    if (pos >= QUESTIONS.length) return finish();
+    const item = QUESTIONS[pos];
+    document.getElementById("qnum").textContent = `שאלה ${pos+1} מתוך ${QUESTIONS.length}`;
+    const typeEl = document.getElementById("qtype");
+    typeEl.textContent = item.type === "הסקה" ? "הבנת הנסתר" : "הבנה מפורשת";
+    typeEl.classList.toggle("infer", item.type === "הסקה");
+    document.getElementById("question").textContent = item.q;
+
+    const opts = document.getElementById("opts");
+    opts.innerHTML = "";
+    item.options.forEach((txt, i)=>{
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = txt;
+      b.addEventListener("click", ()=>answer(i, item));
+      opts.appendChild(b);
+    });
+
+    const why = document.getElementById("why");
+    why.className = "why"; why.textContent = "";
+    document.getElementById("next").classList.add("hidden");
+  }
+
+  function answer(i, item){
+    const buttons = document.querySelectorAll("#opts .opt");
+    buttons.forEach(b=>b.disabled = true);
+    buttons[item.correct].classList.add("correct");
+    if (i === item.correct){
+      ok++; persistWeak(item.type, -1);
+    } else {
+      buttons[i].classList.add("wrong");
+      weak[item.type] = (weak[item.type]||0)+1;
+      persistWeak(item.type, +1);
+    }
+    const why = document.getElementById("why");
+    why.innerHTML = `<b>הסבר:</b> ${item.why}`;
+    why.classList.add("show");
+    document.getElementById("next").classList.remove("hidden");
+  }
+
+  document.getElementById("next").addEventListener("click", ()=>{ pos++; render(); });
+
+  function finish(){
+    qcard.classList.add("hidden");
+    document.getElementById("scoreline").textContent = `ענית נכון על ${ok} מתוך ${QUESTIONS.length} שאלות`;
+    const chips = document.getElementById("chips");
+    const entries = Object.entries(weak).sort((a,b)=>b[1]-a[1]);
+    if (!entries.length){
+      chips.innerHTML = `<div class="chip"><span class="k">הבנה מצוינת 🌟</span><span class="v">כל התשובות נכונו!</span></div>`;
+    } else {
+      const label = t => t === "הסקה" ? "הבנת הנסתר (הסקה)" : "הבנה מפורשת";
+      chips.innerHTML = entries.map(([k,v])=>
+        `<div class="chip"><span class="k">${label(k)}</span><span class="v">${v} טעויות — לתרגול</span></div>`).join("");
+    }
+    reinforce.classList.remove("hidden");
+  }
+
+  document.getElementById("again").addEventListener("click", ()=>{
+    pos = 0; ok = 0; for (const k in weak) delete weak[k];
+    reinforce.classList.add("hidden"); qcard.classList.remove("hidden");
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

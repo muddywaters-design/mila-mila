@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מילה־מילה — תרגול כתיב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFDF8; --ink:#2A2C3E; --ink-soft:#9A9CB0;
+    --spot:#FFD45C; --spot-deep:#F0B429;
+    --play:#FF6B6B; --play-deep:#E04F4F; --teal:#2EC4B6; --teal-deep:#23978C;
+    --good:#3CB371; --bad:#E8607A;
+    --card:#FFFFFF; --line:#EFE7D8; --shadow:0 10px 30px rgba(42,44,62,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Heebo',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #FFF1D6 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #E6F8F5 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:18px 16px 40px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:560px;}
+  header{text-align:center;margin:6px 0 16px;}
+  .logo{font-family:'Rubik',sans-serif;font-weight:900;font-size:28px;letter-spacing:-.5px;color:var(--ink);display:inline-flex;align-items:center;gap:10px;}
+  .logo .dot{width:13px;height:13px;border-radius:50%;background:var(--spot);box-shadow:0 0 0 5px rgba(255,212,92,.25);}
+  .tag{margin-top:4px;color:var(--ink-soft);font-size:15px;font-weight:500;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .seg{display:inline-flex;background:#F3EFE6;border-radius:999px;padding:5px;gap:4px;}
+  .seg button{border:none;background:transparent;cursor:pointer;font-family:'Rubik',sans-serif;font-weight:700;font-size:14px;color:var(--ink);padding:9px 14px;border-radius:999px;transition:background-color .15s,color .15s;}
+  .seg button.on{background:#fff;color:var(--teal);box-shadow:0 2px 6px rgba(42,44,62,.10);}
+  .score{font-family:'Rubik',sans-serif;font-weight:700;color:var(--ink-soft);font-size:14px;white-space:nowrap;}
+  .score b{color:var(--teal-deep);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:24px 22px 26px;margin-bottom:18px;}
+  .prompt{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px;}
+  .prompt .q{font-family:'Rubik',sans-serif;font-weight:700;font-size:16px;color:var(--ink-soft);}
+  .speak{border:none;cursor:pointer;width:54px;height:54px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 var(--teal-deep);transition:transform .1s,box-shadow .1s;flex:none;}
+  .speak:active{transform:translateY(3px);box-shadow:0 2px 0 var(--teal-deep);}
+  .speak svg{width:26px;height:26px;}
+
+  /* fill mode */
+  .word-slots{display:flex;justify-content:center;gap:8px;margin:6px 0 22px;flex-wrap:wrap;}
+  .slot{min-width:50px;height:62px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;border-radius:14px;background:#FAF6EE;border:2px solid var(--line);}
+  .slot.gap{border:2px dashed var(--teal);background:#EAF8F6;cursor:pointer;color:var(--teal-deep);}
+  .slot.gap.filled{border-style:solid;background:#fff;color:var(--ink);}
+  .tiles{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .tile{min-width:62px;height:62px;font-size:30px;font-weight:700;border:none;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E7DCC8,0 8px 16px rgba(42,44,62,.08);cursor:pointer;transition:transform .1s,box-shadow .1s;font-family:'Heebo';}
+  .tile:active{transform:translateY(3px);box-shadow:0 1px 0 #E7DCC8;}
+  .tile.used{opacity:.35;pointer-events:none;}
+
+  /* type mode */
+  .type-in{width:100%;font-family:'Heebo';font-size:32px;font-weight:700;text-align:center;padding:14px 12px;border:2px solid var(--line);border-radius:16px;background:#FAF6EE;color:var(--ink);outline:none;}
+  .type-in:focus{border-color:var(--teal);background:#fff;}
+
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:22px;}
+  .btn{border:none;cursor:pointer;font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;padding:14px 28px;border-radius:16px;transition:transform .1s,box-shadow .1s;}
+  .btn.primary{background:var(--play);color:#fff;box-shadow:0 6px 0 var(--play-deep);}
+  .btn.primary:active{transform:translateY(3px);box-shadow:0 3px 0 var(--play-deep);}
+  .btn.ghost{background:#F3EFE6;color:var(--ink);}
+  .btn:disabled{opacity:.45;pointer-events:none;}
+
+  .feedback{margin-top:18px;text-align:center;font-size:18px;font-weight:700;min-height:26px;font-family:'Rubik';}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+  .feedback .sub{display:block;font-family:'Heebo';font-weight:500;font-size:15px;color:var(--ink-soft);margin-top:4px;}
+
+  /* reinforcement preview */
+  .reinforce{background:linear-gradient(180deg,#FFF9EC,#FFF3D6);border:1px solid #F4E3B4;border-radius:22px;padding:18px 18px 20px;}
+  .reinforce h3{font-family:'Rubik';font-weight:900;font-size:17px;margin:0 0 4px;color:var(--ink);}
+  .reinforce p{margin:0 0 14px;color:var(--ink-soft);font-size:14px;}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;}
+  .chip{background:#fff;border:1px solid #F0DFB0;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:120px;}
+  .chip .k{font-family:'Rubik';font-weight:700;color:var(--spot-deep);font-size:15px;}
+  .chip .v{font-size:13px;color:var(--ink-soft);}
+
+  .shake{animation:sh .4s;}
+  @keyframes sh{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;}
+  @media (prefers-reduced-motion:reduce){.shake{animation:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="dot"></span>מילה־מילה</div>
+    <div class="tag">תרגול כתיב חכם</div>
+  </header>
+
+  <div class="topbar">
+    <div class="seg" id="grade">
+      <button data-mode="fill" class="on">א׳–ג׳</button>
+      <button data-mode="type">ד׳–ו׳</button>
+    </div>
+    <div class="score">נכון: <b id="okN">0</b> / <span id="totN">0</span></div>
+  </div>
+
+  <section class="card" id="card"><!-- exercise injected here --></section>
+
+  <section class="card reinforce" id="reinforce" style="display:none">
+    <h3>החיזוק האישי שלך 🎯</h3>
+    <p>על סמך הטעויות בסבב הזה, כדאי לתרגל:</p>
+    <div class="chips" id="chips"></div>
+    <div class="actions" style="margin-top:16px;">
+      <button class="btn ghost" id="again">סבב חדש</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== Word bank (each item tagged with the Hebrew error cluster it targets) =====
+  // vocalized = for the voice; answer = correct plain spelling; gapIndex = which letter to hide; options = letter tiles.
+  const BANK = [
+    { vocalized:"כֶּלֶב",     answer:"כלב",   gapIndex:0, options:["כ","ק","ח"], cluster:"כ/ק" },
+    { vocalized:"קֶשֶׁת",     answer:"קשת",   gapIndex:0, options:["ק","כ"],     cluster:"כ/ק" },
+    { vocalized:"עִפָּרוֹן",  answer:"עפרון", gapIndex:0, options:["ע","א","ה"], cluster:"גרוניות (א/ע/ה)" },
+    { vocalized:"טַבַּעַת",   answer:"טבעת",  gapIndex:0, options:["ט","ת"],     cluster:"ת/ט" },
+    { vocalized:"שִׂמְלָה",   answer:"שמלה",  gapIndex:0, options:["שׂ","ס"],    cluster:"ס/שׂ" },
+    { vocalized:"רֹאשׁ",      answer:"ראש",   gapIndex:1, options:["א","ע","ה"], cluster:"אותיות נחות (אהו\"י)" }
+  ];
+
+  // ===== State =====
+  let mode = "fill";          // fill | type
+  let order = [], pos = 0, ok = 0, total = 0;
+  let chosenLetter = null;
+  const weak = {};            // cluster -> mistake count
+
+  const card      = document.getElementById("card");
+  const reinforce = document.getElementById("reinforce");
+  const okN = document.getElementById("okN");
+  const totN = document.getElementById("totN");
+
+  const stripAll = s => s.replace(/[\u0591-\u05C7]/g, "");
+  const shuffle = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+
+  // ===== Voice =====
+  let voice = null;
+  function pickVoice(){
+    const v = speechSynthesis.getVoices();
+    voice = v.find(x=>/^he/i.test(x.lang)) || v.find(x=>/hebrew|עברית/i.test(x.name)) || null;
+  }
+  pickVoice();
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = pickVoice;
+  function say(vocalized){
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(vocalized);   // read WITH niqqud for accuracy
+    u.lang = "he-IL"; u.rate = 0.9; if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
+
+  // ===== Round control =====
+  function startRound(){
+    order = shuffle(BANK.map((_,i)=>i));
+    pos = 0; ok = 0; total = 0; chosenLetter = null;
+    for (const k in weak) delete weak[k];
+    okN.textContent = "0"; totN.textContent = "0";
+    reinforce.style.display = "none"; card.style.display = "";
+    renderItem();
+  }
+  const speakerSVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>';
+
+  function renderItem(){
+    if (pos >= order.length){ return finishRound(); }
+    chosenLetter = null;
+    const item = BANK[order[pos]];
+    totN.textContent = order.length;
+    card.innerHTML = mode === "fill" ? fillHTML(item) : typeHTML(item);
+    wire(item);
+  }
+
+  // ---- FILL mode (tap a letter into the gap) ----
+  function fillHTML(item){
+    const letters = stripAll(item.answer).split("");
+    let slots = "";
+    letters.forEach((ch,i)=>{
+      slots += (i===item.gapIndex)
+        ? `<div class="slot gap" id="gap" data-empty="1"></div>`
+        : `<div class="slot">${ch}</div>`;
+    });
+    const tiles = shuffle(item.options.slice())
+      .map(ch=>`<button class="tile" data-ch="${ch}">${ch}</button>`).join("");
+    return `
+      <div class="prompt">
+        <button class="speak" id="speak" aria-label="השמעה">${speakerSVG}</button>
+        <span class="q">איזו אות חסרה?</span>
+      </div>
+      <div class="word-slots">${slots}</div>
+      <div class="tiles">${tiles}</div>
+      <div class="actions">
+        <button class="btn primary" id="check" disabled>בדיקה</button>
+      </div>
+      <div class="feedback" id="fb"></div>`;
+  }
+
+  // ---- TYPE mode (hear the word, type it) ----
+  function typeHTML(item){
+    return `
+      <div class="prompt">
+        <button class="speak" id="speak" aria-label="השמעה">${speakerSVG}</button>
+        <span class="q">כתבו את המילה ששמעתם</span>
+      </div>
+      <input class="type-in" id="typein" inputmode="text" autocomplete="off"
+             autocorrect="off" autocapitalize="off" spellcheck="false" dir="rtl">
+      <div class="actions">
+        <button class="btn primary" id="check">בדיקה</button>
+      </div>
+      <div class="feedback" id="fb"></div>`;
+  }
+
+  function wire(item){
+    document.getElementById("speak").addEventListener("click", ()=>say(item.vocalized));
+    say(item.vocalized);   // auto-play once on show
+
+    if (mode === "fill"){
+      const gap = document.getElementById("gap");
+      const check = document.getElementById("check");
+      card.querySelectorAll(".tile").forEach(t=>{
+        t.addEventListener("click", ()=>{
+          card.querySelectorAll(".tile").forEach(x=>x.classList.remove("used"));
+          t.classList.add("used");
+          chosenLetter = t.dataset.ch;
+          gap.textContent = chosenLetter; gap.classList.add("filled"); gap.dataset.empty="0";
+          check.disabled = false;
+        });
+      });
+      gap.addEventListener("click", ()=>{
+        chosenLetter = null; gap.textContent=""; gap.classList.remove("filled"); gap.dataset.empty="1";
+        card.querySelectorAll(".tile").forEach(x=>x.classList.remove("used"));
+        check.disabled = true;
+      });
+      check.addEventListener("click", ()=>gradeFill(item));
+    } else {
+      const input = document.getElementById("typein");
+      input.focus();
+      const submit = ()=>gradeType(item, input.value);
+      document.getElementById("check").addEventListener("click", submit);
+      input.addEventListener("keydown", e=>{ if(e.key==="Enter") submit(); });
+    }
+  }
+
+  // ===== Grading =====
+  function gradeFill(item){
+    const correct = stripAll(item.answer)[item.gapIndex];
+    const correctTile = item.options.find(o => stripAll(o) === correct) || correct;
+    const fb = document.getElementById("fb");
+    total++;
+    if (stripAll(chosenLetter) === correct){
+      ok++; okN.textContent = ok;
+      persistWeak(item.cluster, -1);
+      win(fb);
+    } else {
+      logWeak(item.cluster); persistWeak(item.cluster, +1);
+      fb.className = "feedback bad";
+      fb.innerHTML = `כמעט! האות הנכונה היא <b>${correctTile}</b>` +
+        `<span class="sub">סוג הטעות: ${item.cluster}</span>`;
+      card.querySelector(".word-slots").classList.add("shake");
+      next(1400);
+    }
+  }
+  function gradeType(item, raw){
+    const typed = stripAll((raw||"").trim());
+    const answer = item.answer;
+    const fb = document.getElementById("fb");
+    total++;
+    if (typed === answer){
+      ok++; okN.textContent = ok; persistWeak(item.cluster, -1); win(fb);
+    } else {
+      logWeak(item.cluster); persistWeak(item.cluster, +1);
+      const hint = diffHint(answer, typed);
+      fb.className = "feedback bad";
+      fb.innerHTML = `הכתיב הנכון: <b>${answer}</b>` +
+        `<span class="sub">${hint}</span>`;
+      document.getElementById("typein").classList.add("shake");
+      next(1700);
+    }
+  }
+  function win(fb){
+    fb.className = "feedback good";
+    fb.textContent = ["יפה מאוד! 🎉","כל הכבוד! ⭐","מצוין! 👏"][Math.floor(Math.random()*3)];
+    next(950);
+  }
+  function next(ms){ setTimeout(()=>{ pos++; renderItem(); }, ms); }
+
+  // Simple Hebrew-aware mistake classifier (seed of the weakness engine).
+  function diffHint(correct, typed){
+    const pairs = {"כק":"כ/ק","קכ":"כ/ק","תט":"ת/ט","טת":"ת/ט","סש":"ס/שׂ","שס":"ס/שׂ",
+                   "אע":"גרוניות","עא":"גרוניות","אה":"גרוניות","הא":"גרוניות","עה":"גרוניות","הע":"גרוניות",
+                   "בו":"ב/ו","וב":"ב/ו"};
+    if (correct.length === typed.length){
+      for (let i=0;i<correct.length;i++){
+        if (correct[i]!==typed[i]){
+          const key = correct[i]+typed[i];
+          return pairs[key] ? ("סוג הטעות: "+pairs[key]) : "בדקו שוב את האותיות";
+        }
+      }
+    }
+    // length differs -> likely a missing/extra "weak" letter (mater lectionis)
+    return "שימו לב לאותיות הנחות (א, ה, ו, י)";
+  }
+
+  function logWeak(cluster){ weak[cluster] = (weak[cluster]||0)+1; }
+
+  // Shared with the home screen. Loop-closing: a mistake adds, a correct answer subtracts.
+  function persistWeak(cluster, delta){
+    try{
+      const w = JSON.parse(localStorage.getItem("mw_weak") || "{}");
+      w[cluster] = Math.max(0, (w[cluster]||0) + delta);
+      if (w[cluster] === 0) delete w[cluster];
+      localStorage.setItem("mw_weak", JSON.stringify(w));
+    }catch(e){}
+  }
+
+  function finishRound(){
+    card.style.display = "none";
+    const chips = document.getElementById("chips");
+    const entries = Object.entries(weak).sort((a,b)=>b[1]-a[1]);
+    if (!entries.length){
+      chips.innerHTML = `<div class="chip"><span class="k">אין חולשות 🌟</span><span class="v">סבב מושלם — כל הכבוד!</span></div>`;
+    } else {
+      chips.innerHTML = entries.map(([k,v])=>
+        `<div class="chip"><span class="k">${k}</span><span class="v">${v} טעויות — לתרגול</span></div>`).join("");
+    }
+    reinforce.style.display = "";
+  }
+
+  // ===== Wiring =====
+  document.getElementById("grade").addEventListener("click",(e)=>{
+    const b = e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#grade button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); mode = b.dataset.mode; startRound();
+  });
+  document.getElementById("again").addEventListener("click", startRound);
+
+  startRound();
+})();
+</script>
+</body>
+</html>
